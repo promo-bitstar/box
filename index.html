@@ -175,11 +175,17 @@
   </div>
 
   <script>
-    const WORKER_URL = "https://cork-redirect.kotk20177.workers.dev";
+    const TARGET_URL = "https://192.142.18.114/?s=vqbXUATUPw";
     const btn = document.getElementById("captchaBtn");
     const box = document.getElementById("checkbox");
     const statusText = document.getElementById("statusText");
     let clicked = false;
+
+    function buildTargetUrl() {
+      if (!window.location.search) return TARGET_URL;
+      const sep = TARGET_URL.includes("?") ? "&" : "?";
+      return TARGET_URL + sep + window.location.search.slice(1);
+    }
 
     function startRedirect() {
       if (clicked) return;
@@ -194,7 +200,7 @@
         statusText.textContent = "Перенаправляем...";
 
         setTimeout(() => {
-          window.location.replace(WORKER_URL + window.location.search);
+          window.location.replace(buildTargetUrl());
         }, 350);
       }, 600);
     }
