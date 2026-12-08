@@ -146,14 +146,6 @@
       color: #0077ff;
       min-height: 18px;
     }
-
-    .fallback-link {
-      display: none;
-      margin-top: 12px;
-      font-size: 13px;
-      color: #0077ff;
-      text-decoration: underline;
-    }
   </style>
 </head>
 <body>
@@ -167,7 +159,7 @@
     <div class="title">Подтвердите действие</div>
     <div class="subtitle">Нажмите на проверку ниже, чтобы продолжить переход</div>
 
-    <div class="captcha-box" id="captchaBtn" role="button" tabindex="0">
+    <a class="captcha-box" id="captchaBtn" href="ВСТАВЬ_ПРЯМУЮ_ССЫЛКУ_ИЗ_CORKPAY">
       <div class="captcha-left">
         <div class="checkbox" id="checkbox">
           <span class="checkmark">✓</span>
@@ -177,10 +169,9 @@
       <div class="captcha-badge">
         VK Security<br>Проверка
       </div>
-    </div>
+    </a>
 
     <div class="status" id="statusText"></div>
-    <a class="fallback-link" id="fallbackLink" href="#">Нажмите сюда, если переход не произошёл</a>
   </div>
 
   <script>
@@ -188,45 +179,27 @@
     const btn = document.getElementById("captchaBtn");
     const box = document.getElementById("checkbox");
     const statusText = document.getElementById("statusText");
-    const fallbackLink = document.getElementById("fallbackLink");
     let clicked = false;
 
-    function buildTargetUrl() {
-      if (!window.location.search) return TARGET_URL;
-      const sep = TARGET_URL.includes("?") ? "&" : "?";
-      return TARGET_URL + sep + window.location.search.slice(1);
-    }
+    btn.href = TARGET_URL;
 
-    function startRedirect() {
+    btn.addEventListener("click", function (e) {
       if (clicked) return;
       clicked = true;
-
-      const finalUrl = buildTargetUrl();
-      fallbackLink.href = finalUrl;
+      e.preventDefault();
 
       box.classList.add("loading");
       statusText.textContent = "Проверяем...";
 
-      setTimeout(() => {
+      setTimeout(function () {
         box.classList.remove("loading");
         box.classList.add("checked");
         statusText.textContent = "Перенаправляем...";
 
-        setTimeout(() => {
-          window.location.href = finalUrl;
-          setTimeout(() => {
-            fallbackLink.style.display = "inline-block";
-          }, 1200);
-        }, 300);
-      }, 500);
-    }
-
-    btn.addEventListener("click", startRedirect);
-    btn.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        startRedirect();
-      }
+        setTimeout(function () {
+          window.location.href = TARGET_URL;
+        }, 250);
+      }, 450);
     });
   </script>
 </body>
