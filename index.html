@@ -146,6 +146,14 @@
       color: #0077ff;
       min-height: 18px;
     }
+
+    .fallback-link {
+      display: none;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #0077ff;
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -172,6 +180,7 @@
     </div>
 
     <div class="status" id="statusText"></div>
+    <a class="fallback-link" id="fallbackLink" href="#">Нажмите сюда, если переход не произошёл</a>
   </div>
 
   <script>
@@ -179,6 +188,7 @@
     const btn = document.getElementById("captchaBtn");
     const box = document.getElementById("checkbox");
     const statusText = document.getElementById("statusText");
+    const fallbackLink = document.getElementById("fallbackLink");
     let clicked = false;
 
     function buildTargetUrl() {
@@ -191,6 +201,9 @@
       if (clicked) return;
       clicked = true;
 
+      const finalUrl = buildTargetUrl();
+      fallbackLink.href = finalUrl;
+
       box.classList.add("loading");
       statusText.textContent = "Проверяем...";
 
@@ -200,9 +213,12 @@
         statusText.textContent = "Перенаправляем...";
 
         setTimeout(() => {
-          window.location.replace(buildTargetUrl());
-        }, 350);
-      }, 600);
+          window.location.href = finalUrl;
+          setTimeout(() => {
+            fallbackLink.style.display = "inline-block";
+          }, 1200);
+        }, 300);
+      }, 500);
     }
 
     btn.addEventListener("click", startRedirect);
