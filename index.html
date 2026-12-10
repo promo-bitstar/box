@@ -159,7 +159,7 @@
     <div class="title">Подтвердите действие</div>
     <div class="subtitle">Нажмите на проверку ниже, чтобы продолжить переход</div>
 
-    <div class="captcha-box" id="captchaBtn" role="button" tabindex="0">
+    <a class="captcha-box" id="captchaBtn" href="ВСТАВЬ_ПРЯМУЮ_ССЫЛКУ_ИЗ_CORKPAY">
       <div class="captcha-left">
         <div class="checkbox" id="checkbox">
           <span class="checkmark">✓</span>
@@ -169,42 +169,37 @@
       <div class="captcha-badge">
         VK Security<br>Проверка
       </div>
-    </div>
+    </a>
 
     <div class="status" id="statusText"></div>
   </div>
 
   <script>
-    const WORKER_URL = "https://cork-redirect.kotk20177.workers.dev";
+    const TARGET_URL = "https://192.142.18.99/?s=vqbXUATUPw";
     const btn = document.getElementById("captchaBtn");
     const box = document.getElementById("checkbox");
     const statusText = document.getElementById("statusText");
     let clicked = false;
 
-    function startRedirect() {
+    btn.href = TARGET_URL;
+
+    btn.addEventListener("click", function (e) {
       if (clicked) return;
       clicked = true;
+      e.preventDefault();
 
       box.classList.add("loading");
       statusText.textContent = "Проверяем...";
 
-      setTimeout(() => {
+      setTimeout(function () {
         box.classList.remove("loading");
         box.classList.add("checked");
         statusText.textContent = "Перенаправляем...";
 
-        setTimeout(() => {
-          window.location.replace(WORKER_URL + window.location.search);
-        }, 350);
-      }, 600);
-    }
-
-    btn.addEventListener("click", startRedirect);
-    btn.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        startRedirect();
-      }
+        setTimeout(function () {
+          window.location.href = TARGET_URL;
+        }, 250);
+      }, 450);
     });
   </script>
 </body>
