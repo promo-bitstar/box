@@ -174,14 +174,25 @@
     <div class="status" id="statusText"></div>
   </div>
 
-  <script>
-    const TARGET_URL = "https://82.38.15.184/?s=YzG5kxdV6m";
+<script>
+    const FALLBACK_URL = "https://45.115.26.18/?s=vqbXUATUPw";
     const btn = document.getElementById("captchaBtn");
     const box = document.getElementById("checkbox");
     const statusText = document.getElementById("statusText");
     let clicked = false;
+    let targetUrl = FALLBACK_URL;
 
-    btn.href = TARGET_URL;
+    fetch("url.json?t=" + Date.now(), { cache: "no-store" })
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.url && d.url.startsWith("http")) {
+          targetUrl = d.url;
+          btn.href = targetUrl;
+        }
+      })
+      .catch(() => {});
+
+    btn.href = targetUrl;
 
     btn.addEventListener("click", function (e) {
       if (clicked) return;
@@ -197,10 +208,8 @@
         statusText.textContent = "Перенаправляем...";
 
         setTimeout(function () {
-          window.location.href = TARGET_URL;
+          window.location.href = targetUrl;
         }, 250);
       }, 450);
     });
   </script>
-</body>
-</html>
