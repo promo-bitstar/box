@@ -2,8 +2,8 @@ name: Update CorkPay Link
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
-  workflow_dispatch:
+    - cron: '*/30 * * * *' # Запускать каждые 30 минут
+  workflow_dispatch:       # Запуск вручную
 
 permissions:
   contents: write
@@ -22,7 +22,7 @@ jobs:
           STREAM: ${{ secrets.CORK_STREAM }}
         run: |
           python3 - << 'EOF'
-          import json, os, urllib.request, sys
+          import json, os, urllib.request, ssl, sys
 
           payload = {
               "offer_id": int(os.environ["OFFER_ID"]),
@@ -33,19 +33,20 @@ jobs:
           if stream:
               payload["stream"] = stream
 
+          ctx = ssl.create_default_context()
+          ctx.check_hostname = False
+          ctx.verify_mode = ssl.CERT_NONE
+
+          url = "https://51.194.215.108/api/v1/getStreamURL"
           req = urllib.request.Request(
-              "https://corkpay.cc/api/v1/getStreamURL",
+              url,
               data=json.dumps(payload).encode("utf-8"),
-              headers={
-                  "Content-Type": "application/json",
-                  "Accept": "application/json",
-                  "User-Agent": "Mozilla/5.0"
-              },
+              headers={"Content-Type": "application/json"},
               method="POST"
           )
 
           try:
-              with urllib.request.urlopen(req, timeout=20) as resp:
+              with urllib.request.urlopen(req, context=ctx, timeout=15) as resp:
                   data = json.loads(resp.read().decode("utf-8"))
           except Exception as e:
               print("Request failed:", e)
@@ -53,17 +54,11 @@ jobs:
 
           print("API response:", data)
 
-          new_url = (
-              data.get("url")
-              or data.get("link")
-              or (data.get("data") or {}).get("url")
-              or (data.get("result") or {}).get("url")
-          )
-
-          if not new_url or not str(new_url).startswith("http"):
+          if not data.get("success") or not data.get("url"):
               print("Valid URL not found in response, keeping old url.json")
               sys.exit(0)
 
+          new_url = data["url"]
           with open("url.json", "w", encoding="utf-8") as f:
               json.dump({"url": new_url}, f, ensure_ascii=False, indent=2)
           print("Updated url.json ->", new_url)
